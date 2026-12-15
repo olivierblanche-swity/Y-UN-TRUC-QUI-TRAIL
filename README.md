@@ -12,7 +12,8 @@ Le point de départ est un template HTML statique (Tailwind CSS via CDN) fourni 
 
 | Fichier | Page | Contenu |
 |---|---|---|
-| `index.html` | Accueil / Blog | Hero avec silhouette de montagnes, grille des derniers posts (catégorie, titre, extrait, lien « Lire ») |
+| `index.html` | Accueil | Hero avec silhouette de montagnes, puis une page composite : les **3 derniers posts** et les **3 derniers produits**, chacun avec un lien vers la liste complète |
+| `blog.html` | Blog | Hero, grille de **tous les posts** (catégorie, titre, extrait, lien « Lire ») |
 | `post.html` | Détail d'un post | Image hero, fil d'Ariane, tags, titre, contenu, sidebar « Autres récits », bouton « Retour au blog » |
 | `products.html` | Liste des produits | Hero, grille de produits (image, catégorie, nom, prix, lien vers le détail) |
 | `product.html` | Détail d'un produit | Image hero, catégorie, nom, prix, description, caractéristiques, sidebar « Autres produits » |
@@ -22,7 +23,7 @@ Le point de départ est un template HTML statique (Tailwind CSS via CDN) fourni 
 Toutes les pages partagent :
 
 - le même `<head>` (Tailwind CDN, polices Playfair Display et Inter, palette `forest`, `moss`, `stone`, `earth`, `linen`, `bark`, `fog`) ;
-- la même navigation : **Blog**, **Produits**, **Qui je suis**, **Contacts** ;
+- la même navigation : le **logo** mène à l'accueil, puis **Blog**, **Produits**, **Qui je suis**, **Contacts** ;
 - le même pied de page.
 
 ### 1.2 Cahier des charges
@@ -36,21 +37,26 @@ Toutes les pages partagent :
 
 **Pages attendues**
 
-| Page | URL | Données |
-|---|---|---|
-| Accueil | `/` | Liste des posts, du plus récent au plus ancien |
-| Détail d'un post | `/posts/{id}/{slug}` | Un post, sa catégorie, ses tags, quelques autres posts dans la sidebar |
-| Liste des produits | `/products` | Tous les produits avec leur catégorie |
-| Détail d'un produit | `/products/{id}/{slug}` | Un produit, sa catégorie, quelques autres produits dans la sidebar |
-| Qui je suis | `/qui-je-suis` | Statique |
-| Contacts | `/contacts` | Statique |
+| Page | URL | Nom de route | Traitée par | Données |
+|---|---|---|---|---|
+| Accueil | `/` | `pages.home` | `PagesController@home` | Les 3 derniers posts et les 3 derniers produits |
+| Blog | `/posts` | `posts.index` | `PostsController@index` | Tous les posts, du plus récent au plus ancien |
+| Détail d'un post | `/posts/{id}/{slug}` | `posts.show` | `PostsController@show` | Un post, sa catégorie, ses tags, quelques autres posts dans la sidebar |
+| Liste des produits | `/products` | `products.index` | `ProductsController@index` | Tous les produits avec leur catégorie |
+| Détail d'un produit | `/products/{id}/{slug}` | `products.show` | `ProductsController@show` | Un produit, sa catégorie, quelques autres produits dans la sidebar |
+| Qui je suis | `/qui-je-suis` | `pages.about` | `PagesController@about` | Statique |
+| Contacts | `/contacts` | `pages.contacts` | `PagesController@contacts` | Statique |
+
+Le logo mène à `pages.home` ; le lien « Blog » mène à `posts.index`.
 
 **Contraintes techniques**
 
 - Un **layout Blade commun**, découpé en **partials** (head, navigation, footer).
 - Des **routes nommées**, appelées avec `route()` : aucun lien vers un fichier `.html`.
+- **Toutes les routes passent par un contrôleur**, aucune closure dans `routes/web.php` : `PagesController` (home, about, contacts), `PostsController` (index, show), `ProductsController` (index, show).
 - Des **modèles Eloquent** qui déclarent leurs relations.
 - Aucune donnée écrite en dur dans les vues : tout vient de la base.
+- Les slugs des URLs de détail sont **calculés à la volée** à partir du titre ou du nom, sans colonne en base.
 - Le lien actif de la navigation est mis en évidence selon la route courante.
 - Le titre de l'onglet change selon la page affichée.
 
@@ -132,19 +138,19 @@ Vérifier avec `git remote -v` que `origin` pointe vers le bon dépôt.
    @yield('content')
    ```
 
-3. Créer `resources/views/home.blade.php`, qui étend le layout et remplit les sections :
+3. Créer la vue d'accueil `resources/views/pages/home.blade.php`, qui étend le layout et remplit les sections :
 
    ```blade
    @extends('layouts.app')
 
-   @section('title', 'Derniers posts')
+   @section('title', 'Accueil')
 
    @section('hero')
        {{-- hero de index.html --}}
    @endsection
 
    @section('content')
-       {{-- grille des posts de index.html, encore statique --}}
+       {{-- blocs « Derniers posts » et « Derniers produits » de index.html, encore statiques --}}
    @endsection
    ```
 
@@ -159,7 +165,7 @@ Extraire les blocs communs dans `resources/views/partials/` :
 | Partial | Contenu |
 |---|---|
 | `partials/head.blade.php` | `<meta>`, Tailwind CDN, configuration des couleurs, polices, `<style>` |
-| `partials/nav.blade.php` | `<header>` et menu |
+| `partials/nav.blade.php` | `<header>`, logo et menu |
 | `partials/footer.blade.php` | `<footer>` |
 
 Le layout ne contient plus que la structure :
@@ -178,19 +184,34 @@ Le layout ne contient plus que la structure :
 
 > Commit : `Découpe du layout en partials : head, nav, footer`
 
-### Étape 5 — Route par défaut
+### Étape 5 — Route par défaut et PagesController
 
-Dans `routes/web.php`, faire pointer `/` vers la vue d'accueil et **nommer la route** :
+1. Créer le contrôleur :
 
-```php
-Route::get('/', function () {
-    return view('home');
-})->name('home');
-```
+   ```bash
+   php artisan make:controller PagesController
+   ```
 
-Dans `partials/nav.blade.php`, remplacer `href="index.html"` (logo et lien « Blog ») par `href="{{ route('home') }}"`.
+2. Ajouter la méthode `home`, qui renvoie pour l'instant la vue statique :
 
-> Commit : `Route par défaut vers la page d'accueil`
+   ```php
+   public function home(): View
+   {
+       return view('pages.home');
+   }
+   ```
+
+3. Dans `routes/web.php`, faire pointer `/` vers cette méthode et **nommer la route** :
+
+   ```php
+   use App\Http\Controllers\PagesController;
+
+   Route::get('/', [PagesController::class, 'home'])->name('pages.home');
+   ```
+
+4. Dans `partials/nav.blade.php`, le **logo** pointe vers `{{ route('pages.home') }}`. Le lien « Blog » sera branché à l'étape 7.
+
+> Commit : `PagesController et route par défaut pages.home`
 
 ### Étape 6 — Modèles et relations
 
@@ -212,30 +233,56 @@ php artisan tinker --execute 'echo App\Models\Post::first()->category->name;'
 
 > Commit : `Modèles Category, Tag, Post et leurs relations`
 
-### Étape 7 — Liste des posts sur l'accueil
+### Étape 7 — Blog : PostsController et liste de tous les posts
 
-La route récupère les posts et les passe à la vue :
+```bash
+php artisan make:controller PostsController
+```
+
+Dans `routes/web.php` :
 
 ```php
-Route::get('/', function () {
+use App\Http\Controllers\PostsController;
+
+Route::get('/posts', [PostsController::class, 'index'])->name('posts.index');
+```
+
+Dans `PostsController` :
+
+```php
+public function index(): View
+{
     $posts = Post::with('category')->latest()->get();
 
-    return view('home', ['posts' => $posts]);
-})->name('home');
+    return view('posts.index', ['posts' => $posts]);
+}
 ```
 
-Dans `home.blade.php`, garder **une seule** carte du template et la répéter avec `@foreach`. Afficher la catégorie, le titre et un extrait du contenu sans balises HTML :
+- Créer `resources/views/posts/index.blade.php` à partir de `blog.html`.
+- Garder **une seule** carte du template et la répéter avec `@foreach`. Afficher la catégorie, le titre et un extrait du contenu sans balises HTML :
 
-```blade
-{{ Str::limit(strip_tags($post->content), 120) }}
-```
+  ```blade
+  {{ Str::limit(strip_tags($post->content), 120) }}
+  ```
 
-> Commit : `Accueil : liste des posts depuis la base de données`
+- Extraire cette carte dans un partial `partials/post-card.blade.php` : elle servira aussi sur l'accueil (étape 10).
+- Dans la navigation, le lien « Blog » pointe vers `{{ route('posts.index') }}`.
+
+> Commit : `Blog : liste des posts depuis la base de données`
 
 ### Étape 8 — Détail d'un post
 
+Dans `routes/web.php` :
+
 ```php
-Route::get('/posts/{id}/{slug}', function (int $id, string $slug) {
+Route::get('/posts/{id}/{slug}', [PostsController::class, 'show'])->name('posts.show');
+```
+
+Dans `PostsController` :
+
+```php
+public function show(int $id, string $slug): View|RedirectResponse
+{
     $post = Post::with(['category', 'tags'])->findOrFail($id);
 
     // Mauvais slug (titre modifié, faute de frappe) : redirection permanente vers la bonne URL
@@ -246,36 +293,74 @@ Route::get('/posts/{id}/{slug}', function (int $id, string $slug) {
     $otherPosts = Post::where('id', '!=', $id)->latest()->take(3)->get();
 
     return view('posts.show', ['post' => $post, 'otherPosts' => $otherPosts]);
-})->name('posts.show');
+}
 ```
 
 - Créer `resources/views/posts/show.blade.php` à partir de `post.html`.
 - Afficher le contenu HTML avec `{!! $post->content !!}` : c'est le seul endroit où on n'échappe pas, parce que le contenu est saisi par l'administrateur.
 - Afficher les tags et la catégorie, et remplir la sidebar « Autres récits » avec `$otherPosts`.
-- Sur l'accueil, le lien « Lire » devient `{{ route('posts.show', [$post->id, Str::slug($post->title)]) }}`, ce qui donne par exemple `/posts/1/recette-chili-sin-carne`.
-- L'`id` sert à retrouver le post, le slug rend l'URL lisible et utile au référencement. Pas besoin de colonne `slug` en base : il est calculé à partir du titre avec `Str::slug()`. Pense à `use Illuminate\Support\Str;` en haut de `routes/web.php`.
+- Dans la carte de post, le lien « Lire » devient `{{ route('posts.show', [$post->id, Str::slug($post->title)]) }}`, ce qui donne par exemple `/posts/1/recette-chili-sin-carne`.
+- L'`id` sert à retrouver le post, le slug rend l'URL lisible et utile au référencement. Pas besoin de colonne `slug` en base : il est calculé à la volée à partir du titre avec `Str::slug()`. Pense à `use Illuminate\Support\Str;` en haut du contrôleur.
+- Le fil d'Ariane « Blog » et le bouton « Retour au blog » pointent vers `route('posts.index')`.
 
 > Commit : `Détail d'un post avec tags, catégorie et autres récits`
 
-### Étape 9 — Produits : modèle, liste et détail
+### Étape 9 — Produits : modèle, ProductsController, liste et détail
 
 1. `php artisan make:model Product`, avec `belongsTo(Category::class)`.
-2. Deux routes nommées, sur le même modèle que les posts : `products.index` (`/products`) et `products.show` (`/products/{id}/{slug}`), avec le slug calculé depuis `$product->name` et la même redirection si le slug ne correspond pas.
-3. Deux vues : `products/index.blade.php` (depuis `products.html`) et `products/show.blade.php` (depuis `product.html`).
-4. Formater le prix à la belge : `{{ number_format($product->price, 2, ',', ' ') }}&nbsp;€`.
-5. Dans la navigation, le lien « Produits » pointe vers `route('products.index')`.
+2. `php artisan make:controller ProductsController`, avec les méthodes `index` et `show` sur le même modèle que `PostsController`.
+3. Deux routes nommées vers ce contrôleur : `products.index` (`/products`) et `products.show` (`/products/{id}/{slug}`), avec le slug calculé à la volée depuis `$product->name` et la même redirection si le slug ne correspond pas.
+4. Deux vues : `products/index.blade.php` (depuis `products.html`) et `products/show.blade.php` (depuis `product.html`).
+5. Extraire la carte produit dans `partials/product-card.blade.php`, réutilisée sur l'accueil.
+6. Formater le prix à la belge : `{{ number_format($product->price, 2, ',', ' ') }}&nbsp;€`.
+7. Dans la navigation, le lien « Produits » pointe vers `route('products.index')`.
 
-> Commit : `Produits : modèle, routes, vues liste et détail`
+> Commit : `Produits : modèle, ProductsController, vues liste et détail`
 
-### Étape 10 — Pages statiques
+### Étape 10 — Accueil composite
 
-Deux routes qui renvoient une vue sans données : `about` (`/qui-je-suis`) et `contacts` (`/contacts`). Créer leurs vues à partir de `qui.html` et `contacts.html`, puis mettre à jour les derniers liens `.html` de la navigation.
+La méthode `home` du `PagesController` récupère maintenant les données des deux blocs :
+
+```php
+public function home(): View
+{
+    $latestPosts = Post::with('category')->latest()->take(3)->get();
+    $latestProducts = Product::with('category')->latest()->take(3)->get();
+
+    return view('pages.home', [
+        'latestPosts' => $latestPosts,
+        'latestProducts' => $latestProducts,
+    ]);
+}
+```
+
+Dans `pages/home.blade.php` :
+
+- bloc « Derniers posts » : `@foreach ($latestPosts as $post)` avec `@include('partials.post-card')`, et le lien « Tout le blog » vers `route('posts.index')` ;
+- bloc « Derniers produits » : `@foreach ($latestProducts as $product)` avec `@include('partials.product-card')`, et le lien « Toute la boutique » vers `route('products.index')`.
+
+À vérifier : ajouter un post récent en base fait disparaître le plus ancien des trois sur l'accueil, mais pas du blog.
+
+> Commit : `Accueil composite : 3 derniers posts et 3 derniers produits`
+
+### Étape 11 — Pages statiques
+
+Deux nouvelles méthodes dans `PagesController`, qui renvoient une vue sans données :
+
+```php
+Route::get('/qui-je-suis', [PagesController::class, 'about'])->name('pages.about');
+Route::get('/contacts', [PagesController::class, 'contacts'])->name('pages.contacts');
+```
+
+Créer `pages/about.blade.php` et `pages/contacts.blade.php` à partir de `qui.html` et `contacts.html`, puis mettre à jour les derniers liens `.html` de la navigation.
+
+À vérifier : `routes/web.php` ne contient plus aucune `function ()`.
 
 À vérifier : `grep -rn "\.html" resources/views` ne renvoie plus rien.
 
 > Commit : `Pages statiques Qui je suis et Contacts`
 
-### Étape 11 — Images
+### Étape 12 — Images
 
 Les champs `picture` contiennent un chemin relatif (`posts/sample/chili-sin-carne.jpg`).
 
@@ -293,12 +378,12 @@ Déposer les images dans `storage/app/public/posts/` et `storage/app/public/prod
 
 > Commit : `Affichage des images des posts et des produits`
 
-### Étape 12 — Finitions
+### Étape 13 — Finitions
 
-- **Lien actif** dans la navigation, selon la route courante :
+- **Lien actif** dans la navigation, selon la route courante. Sur l'accueil, aucun lien n'est actif ; « Blog » est actif sur la liste **et** le détail des posts :
 
   ```blade
-  class="{{ request()->routeIs('products.*') ? 'bg-moss text-forest' : 'text-fog hover:text-moss' }}"
+  class="{{ request()->routeIs('posts.*') ? 'bg-moss text-forest' : 'text-fog hover:text-moss' }}"
   ```
 
 - **Titre de l'onglet** propre à chaque page : `@section('title', $post->title)`.
@@ -308,15 +393,4 @@ Déposer les images dans `storage/app/public/posts/` et `storage/app/public/prod
 
 ---
 
-## 3. Relancer le projet depuis le dépôt
 
-```bash
-git clone https://github.com/pascal-lacroix-pro/Y-A-UN-TRUC-QUI-TRAIL-26.git
-cd Y-A-UN-TRUC-QUI-TRAIL-26
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate:fresh --seed
-php artisan storage:link
-php artisan serve
-```
