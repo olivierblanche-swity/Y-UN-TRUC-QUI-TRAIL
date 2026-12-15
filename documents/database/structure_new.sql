@@ -1,8 +1,8 @@
-CREATE DATABASE  IF NOT EXISTS `laravel-voyager` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `laravel-voyager`;
+CREATE DATABASE  IF NOT EXISTS `y-a-un-truc-qui-trail-26` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `y-a-un-truc-qui-trail-26`;
 -- MySQL dump 10.13  Distrib 8.0.44, for macos15 (arm64)
 --
--- Host: 127.0.0.1    Database: laravel-voyager
+-- Host: 127.0.0.1    Database: y-a-un-truc-qui-trail-26
 -- ------------------------------------------------------
 -- Server version 8.0.44
 
