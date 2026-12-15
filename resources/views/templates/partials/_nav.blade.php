@@ -1,0 +1,28 @@
+<nav>
+    <ul class="flex items-center gap-2">
+        <li>
+            <a href="blog.html"
+                class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
+                Blog
+            </a>
+        </li>
+        <li>
+            <a href="products.html"
+                class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
+                Produits
+            </a>
+        </li>
+        <li>
+            <a href="qui.html"
+                class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
+                Qui je suis
+            </a>
+        </li>
+        <li>
+            <a href="contacts.html"
+                class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
+                Contacts
+            </a>
+        </li>
+    </ul>
+</nav>
