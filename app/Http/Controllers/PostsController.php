@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use \App\Models\Post;
+use \Illuminate\Support\Str;
 
 class PostsController extends Controller
 {
@@ -14,8 +15,13 @@ class PostsController extends Controller
         return view('posts.index', compact('posts'));
     }
 
-    public function show(Post $post) 
+    public function show(Post $post, string $slug) 
     {
+
+        if ($slug != Str::slug($post->title)) {
+            return redirect()->route('posts.show', ['post' => $post->id, 'slug' => Str::slug($post->title)], 301);
+        }
+
         $otherPosts = Post::where('id', '!=', $post->id)
         ->inRandomOrder()
         ->limit(3)
