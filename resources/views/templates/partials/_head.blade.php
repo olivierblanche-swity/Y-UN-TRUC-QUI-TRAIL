@@ -49,4 +49,11 @@
         font-family: 'Inter', sans-serif;
         letter-spacing: 0.12em;
     }
+    
+    .contact-item { 
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .contact-item:hover { 
+        transform: translateX(5px); border-color: #8FAF6A;
+    }
 </style>

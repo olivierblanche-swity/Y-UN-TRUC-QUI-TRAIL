@@ -13,13 +13,13 @@
             </a>
         </li>
         <li>
-            <a href="qui.html"
+            <a href="{{ route('pages.about') }}"
                 class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
                 Qui je suis
             </a>
         </li>
         <li>
-            <a href="contacts.html"
+            <a href="{{ route('pages.contact') }}"
                 class="tag text-xs font-semibold uppercase px-3 py-1.5 text-fog hover:text-moss transition-colors duration-200">
                 Contacts
             </a>

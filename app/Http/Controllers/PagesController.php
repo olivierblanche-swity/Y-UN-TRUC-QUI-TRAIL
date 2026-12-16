@@ -10,4 +10,15 @@ class PagesController extends Controller
     {
         return view('pages.home');
     }
+    public function contact() :View
+    {
+        return view('pages.contact');
+    }
+    public function about() :View
+    {
+        return view('pages.about');
+    }
+    public function notFound() {
+        return view('pages.not_found');
+    }
 }
