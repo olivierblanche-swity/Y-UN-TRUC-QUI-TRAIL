@@ -10,7 +10,7 @@
 
 @section('content')
 
-@include('posts._index')
+@include('posts.latestPost')
 @include('products._index')
 
 @endsection

@@ -4,12 +4,21 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use App\Models\Post;
+use App\Models\Product;
 
 class PagesController extends Controller
 {
     public function home(): View
     {
-        return view('pages.home');
+        $posts = Post::orderBy('created_at', 'desc')
+                ->limit(3)
+                ->get();
+
+        $products = Product::orderBy('created_at', 'desc')
+                    ->limit(3)
+                    ->get();
+        return view('pages.home', compact('posts', 'products'));
     }
 
     public function contact(): View

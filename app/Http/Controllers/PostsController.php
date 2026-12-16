@@ -3,11 +3,21 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use \App\Models\Post;
 
 class PostsController extends Controller
 {
-    public function index(): View
+    public function index()
     {
-        return view('posts.index');
+        $posts = Post::orderBy('created_at', 'desc')
+                ->paginate(6);
+        return view('posts.index', compact('posts'));
+    }
+
+    public function show(Post $post) 
+    {
+        //$post = post::find($id);
+            
+        return view('posts.show', compact('post'));
     }
 }
