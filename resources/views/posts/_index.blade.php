@@ -13,7 +13,7 @@
                 <p class="text-stone text-sm leading-relaxed mb-4">
                     {{ \Illuminate\Support\Str::limit(strip_tags($post->content), 120) }}
                 </p>
-                <a href="{{ route('posts.show', ['post' => $post->id ]) }}"
+                <a href="{{ route('posts.show', ['post' => $post->id, 'slug' => \Illuminate\Support\Str::slug($post->title), ]) }}"
                     class="inline-flex items-center gap-1.5 tag text-xs font-semibold uppercase text-forest hover:gap-3 transition-all duration-200">
                     Lire
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

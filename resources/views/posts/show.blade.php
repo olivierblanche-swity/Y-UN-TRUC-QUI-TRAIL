@@ -72,7 +72,7 @@
 
                             @foreach ($otherPosts as $otherPost )
                             <li>
-                                <a href="{{ route('posts.show', ['post' => $otherPost->id ])}}" class="block group py-2 border-b border-fog/10 last:border-0">
+                                <a href="{{ route('posts.show', ['post' => $otherPost->id, 'slug' => \Illuminate\Support\Str::slug($otherPost->title), ])}}" class="block group py-2 border-b border-fog/10 last:border-0">
                                     <span class="font-display text-sm font-bold italic text-linen group-hover:text-moss transition-colors duration-150 block leading-snug">{{ $otherPost->title }}</span>
                                     @foreach ($otherPost->tags as $tag )
                                     <span class="tag text-xs font-medium uppercase text-fog/40 mt-0.5 block">{{ $tag->name }}</span> 

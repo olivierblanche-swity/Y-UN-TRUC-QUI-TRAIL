@@ -19,20 +19,30 @@ Route::get('/about', [\App\Http\Controllers\PagesController::class, 'about'])
 
 
 // route des posts
+
 // posts.index
+
 Route::get('/posts', [\App\Http\Controllers\PostsController::class, 'index'])
     ->name('posts.index');
+
 // posts.show
-Route::get('/posts/{post}', [\App\Http\Controllers\PostsController::class, 'show'])
+
+Route::get('/posts/{post}/{slug}', [\App\Http\Controllers\PostsController::class, 'show'])
     ->name('posts.show');
 
+
 // route des products
+
 // products.index
+
 Route::get('/products', [\App\Http\Controllers\ProductsController::class, 'index'])
     ->name('products.index');
+
 // products.show
-Route::get('/products/{product}', [\App\Http\Controllers\ProductsController::class, 'show'])
+
+Route::get('/products/{product}/{slug}', [\App\Http\Controllers\ProductsController::class, 'show'])
     ->name('products.show');
+
 
 // fallback
 Route::fallback([\App\Http\Controllers\PagesController::class, 'notFound']

@@ -24,7 +24,7 @@
                     </p>
                     <div class="flex items-center justify-between mt-auto">
                         <span class="font-display text-xl font-bold text-earth">{{ $product->price }}&nbsp;€</span>
-                        <a href="{{ route('products.show', ['product' => $product->id ]) }}"
+                        <a href="{{ route('products.show', ['product' => $product->id, 'slug' => \Illuminate\Support\Str::slug($product->name), ]) }}"
                             class="inline-flex items-center gap-1.5 tag text-xs font-semibold uppercase text-forest hover:gap-3 transition-all duration-200">
                             Voir
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

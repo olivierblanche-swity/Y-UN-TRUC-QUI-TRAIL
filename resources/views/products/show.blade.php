@@ -109,7 +109,9 @@
                         <ul class="space-y-3">
                             @foreach ($otherProducts as $otherProduct )
                             <li>
-                                <a href="{{ route('products.index') }}" class="block group py-2 border-b border-fog last:border-0">
+                                <a href="{{ route('products.show', ['product' => $otherProduct->id,
+                                        'slug' => \Illuminate\Support\Str::slug($otherProduct->name),
+                                        ]) }}" class="block group py-2 border-b border-fog last:border-0">
                                     <span
                                         class="font-display text-sm font-bold italic text-forest group-hover:text-moss transition-colors duration-150 block leading-snug">{{ $otherProduct->name}}</span>
                                     <span class="tag text-xs font-medium uppercase text-stone mt-0.5 block">{{ $otherProduct->price }}
