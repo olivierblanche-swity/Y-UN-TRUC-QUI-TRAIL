@@ -14,7 +14,7 @@ Route::get('/contact', [\App\Http\Controllers\PagesController::class, 'contact']
 
 
 // about page
-Route::get('/about', [\App\Http\Controllers\PagesController::class, 'about'])
+Route::get('/qui-je-suis', [\App\Http\Controllers\PagesController::class, 'about'])
     ->name('pages.about');
 
 
