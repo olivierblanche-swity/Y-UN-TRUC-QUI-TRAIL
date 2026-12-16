@@ -16,8 +16,11 @@ class PostsController extends Controller
 
     public function show(Post $post) 
     {
-        //$post = post::find($id);
+        $otherPosts = Post::where('id', '!=', $post->id)
+        ->inRandomOrder()
+        ->limit(3)
+        ->get();
             
-        return view('posts.show', compact('post'));
+        return view('posts.show', compact('post', 'otherPosts'));
     }
 }

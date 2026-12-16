@@ -16,8 +16,11 @@ class ProductsController extends Controller
 
     public function show(Product $product) 
     {
-        //$product = product::find($id);
+        $otherProducts = Product::where('id', '!=', $product->id)
+        ->inRandomOrder()
+        ->limit(3)
+        ->get();
             
-        return view('products.show', compact('product'));
+        return view('products.show', compact('product', 'otherProducts'));
     }
 }

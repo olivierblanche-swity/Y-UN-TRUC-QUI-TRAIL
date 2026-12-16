@@ -21,7 +21,7 @@
                     class="tag text-xs font-semibold uppercase px-3 py-1 bg-moss/20 text-moss rounded-sm border border-moss/30">#trek</span>
             </div>
             <h1 class="font-display text-5xl md:text-7xl font-black italic text-linen leading-none mb-4">
-                Y a un truc<br>qui <span class="text-moss">blog.</span>
+                Y a un truc<br>qui <span class="text-moss">trail.</span>
             </h1>
             <p class="text-fog/70 max-w-md text-base leading-relaxed">
                 Sentiers, bivouacs, cuisine sauvage et rencontres animales. Des récits du dehors, pour ceux qui préfèrent
