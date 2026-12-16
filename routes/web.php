@@ -27,6 +27,7 @@ Route::get('/posts', [\App\Http\Controllers\PostsController::class, 'index'])
 
 // posts.show
 
+// {post} identifie l'article ; {slug} contient son titre adapté ? l'URL.
 Route::get('/posts/{post}/{slug}', [\App\Http\Controllers\PostsController::class, 'show'])
     ->name('posts.show');
 
@@ -40,6 +41,7 @@ Route::get('/products', [\App\Http\Controllers\ProductsController::class, 'index
 
 // products.show
 
+// {product} identifie le produit ; {slug} contient son nom adapté ? l'URL.
 Route::get('/products/{product}/{slug}', [\App\Http\Controllers\ProductsController::class, 'show'])
     ->name('products.show');
 

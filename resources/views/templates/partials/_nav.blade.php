@@ -1,3 +1,5 @@
+{{-- routeIs() teste le nom de la route courante : posts.* et products.* couvrent liste et détail. --}}
+{{-- Les couleurs actives et inactives sont séparées pour éviter les classes contradictoires. --}}
 <nav>
     <ul class="flex items-center gap-2">
         <li >
