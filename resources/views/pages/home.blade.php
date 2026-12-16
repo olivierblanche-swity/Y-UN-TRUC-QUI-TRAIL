@@ -11,6 +11,6 @@
 @section('content')
 
 @include('posts.latestPost')
-@include('products._index')
+@include('products.latestProduct')
 
 @endsection

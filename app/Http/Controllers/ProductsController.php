@@ -10,11 +10,11 @@ class ProductsController extends Controller
     public function index()
     {
         $products = Product::orderBy('created_at', 'desc')
-                ->limit(3);
-        return view('products.index', compact('product'));
+                ->paginate(6);
+        return view('products.index', compact('products'));
     }
 
-    public function show(Product $roduct) 
+    public function show(Product $product) 
     {
         //$product = product::find($id);
             

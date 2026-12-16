@@ -1,6 +1,6 @@
 @extends('templates.default')
 
-@section('title', 'Qui je suis')
+@section('title', 'le blog')
 
 @section('hero')
  <!-- HERO  -->
